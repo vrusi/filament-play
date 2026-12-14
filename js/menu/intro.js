@@ -30,7 +30,7 @@ function createIntro(renderer) {
   };
 
   function remake() {
-    if (figure) { stage.remove(figure); disposeTree(figure); }
+    if (figure) { stage.remove(figure); disposePerson(figure); }
     figure = makeHero(choice);
     stage.add(figure);
   }
@@ -111,7 +111,7 @@ function createIntro(renderer) {
     el.replaceChildren();
     el.style.display = 'none';
     stage.remove(figure);
-    disposeTree(figure);
+    disposePerson(figure);
     figure = null;
   }
 

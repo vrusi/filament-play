@@ -96,24 +96,13 @@ function pictureOfOtherSide(renderer, air) {
   return picture.texture;
 }
 
-// A tall figure in long clothing. Stands on its own feet, unlike the Vell.
-function makeFigure({ height, width, skin, cloth, hair }) {
-  const group = new THREE.Group();
-  const add = (geometry, color, y, z = 0) => {
-    const mesh = new THREE.Mesh(geometry, crystalLook(color, { roughness: 0.8 }));
-    mesh.position.set(0, y, z);
-    group.add(mesh);
-    return mesh;
-  };
-  add(new THREE.CylinderGeometry(width * 0.45, width, height * 0.7, 6), cloth, height * 0.35);
-  add(new THREE.CylinderGeometry(width * 0.7, width * 0.4, height * 0.16, 6), cloth, height * 0.76);
-  add(new THREE.IcosahedronGeometry(0.22, 1), skin, height * 0.93);
-  add(new THREE.ConeGeometry(0.2, 0.55, 5), hair, height * 0.93 + 0.12, -0.14).rotation.x = -0.9;
-  return { group, setMood() {}, animate() {} };
+// The Zirevi you meet are people like you, in long robes. They only stand.
+function makeZirevi(choices, options) {
+  return { group: makePerson({ ...DEFAULT_CHARACTER, ...choices }, { robe: true, ...options }), setMood() {}, animate() {} };
 }
 
 function makeYsvi() {
-  const ysvi = makeFigure({ height: 2.1, width: 0.42, skin: 0xe6d3c4, cloth: 0xdcd6ee, hair: 0xf0cf80 });
+  const ysvi = makeZirevi({ people: 'zirevi', gender: 'woman', skin: 0, hair: 0, face: 1, light: 0 }, { cloth: 0xdcd6ee });
   // Her listening instrument.
   const instrument = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: 0xffd98a }));
   instrument.position.set(0.45, 1.35, 0.25);
@@ -122,4 +111,6 @@ function makeYsvi() {
   return ysvi;
 }
 
-const makeOss = () => makeFigure({ height: 2.5, width: 0.7, skin: 0x8f9a8c, cloth: 0x8f88ad, hair: 0x2b2f45 });
+// Ruvaa, raised among the Zirevi and dressed like them.
+const makeOss = () => makeZirevi({ people: 'ruvaa', build: 2, hair: 0 },
+  { cloth: 0x8f88ad, figure: { shoulders: 0.26, waist: 0.21, hips: 0.22, longHair: false } });

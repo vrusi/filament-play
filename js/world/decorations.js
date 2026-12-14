@@ -63,6 +63,11 @@ function createDecorations(group, rand, heightAt, life, colliders) {
       const jx = mid.x + (rand() - 0.5) * 1.5, jz = mid.z + (rand() - 0.5) * 1.5;
       const atAnchor = Object.values(ANCHORS).some(a => Math.hypot(x - a.x, z - a.z) < 1.8);
       if (atAnchor) continue; // keep anchor spots clear for landmarks
+      // Undergold has its own buildings and blooms: only the grass is shared.
+      // The same goes for the spot where the grandmother sits.
+      const ownPlace = Math.hypot(x - ANCHORS.undergold.x, z - ANCHORS.undergold.z) < 5 ||
+                       Math.hypot(mid.x - GRANDMOTHER.x, mid.z - GRANDMOTHER.z) < 7;
+      if (ownPlace && (name === 'stem' || name === 'pod' || name === 'cluster')) continue;
       if (name === 'bloom') for (let i = 0; i < 6; i++) tuft(mid.x + (rand() - 0.5) * 3.6, mid.z + (rand() - 0.5) * 3.6);
       else if (name === 'meadow' && rand() < 0.5) tuft(jx, jz);
       else if (name === 'stem') flower(jx, jz, 4 + rand() * 6, 1.6 + rand() * 1.6);

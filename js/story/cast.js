@@ -3,12 +3,12 @@
 function createCast(scene, storm, crossing) {
   const actors = {
     pell: makeVell({ size: 0.9 }),
-    ember: makeVell({ size: 1, rest: MOODS.gold, strength: 0.4, wings: 'worn', spread: 0.5 }),
+    ember: makeVell({ size: 1, rest: MOODS.gold, strength: 0.4, wings: 'worn', spread: 0.5, fur: 'warm' }),
     dawn: makeVell({ size: 0.85, rest: MOODS.pale, strength: 0.2, spread: 0 }),
     ysvi: makeYsvi(),
     oss: makeOss(),
   };
-  const grandmother = makeVell({ size: 0.85, rest: MOODS.pale, strength: 0.25, wings: 'worn', spread: 0 });
+  const grandmother = makeVell({ size: 0.85, rest: MOODS.pale, strength: 0.25, wings: 'worn', spread: 0, fur: 'grey' });
   const watchers = Array.from({ length: 5 }, () => makeVell({ size: 0.75, strength: 0.35, spread: 0.3 }));
   const everyone = [...Object.values(actors), grandmother, ...watchers];
   scene.add(...everyone.map(v => v.group));

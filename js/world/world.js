@@ -14,7 +14,9 @@ function buildWorld(seed) {
   const decor = createDecorations(group, rand, heightAt, life, colliders);
   decor.plant(cells);
   const { beacons, marks, start, skiff } = buildLandmarks(group, heightAt, life, colliders, decor);
-  const update = decor.finish();
+  const grow = decor.finish();
+  const drift = createUndergold(group, rand, heightAt, life, colliders);
+  const update = dt => { grow(dt); drift(dt); };
   group.add(createHushBanks(rand, heightAt));
 
   return { group, colliders, heightAt, map: drawTileMap(cells), update, life, beacons, marks, start, skiff };

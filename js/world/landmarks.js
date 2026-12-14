@@ -48,8 +48,6 @@ function buildLandmarks(group, heightAt, life, colliders, decor) {
   const top = tileCenter(ANCHORS.flower.x, ANCHORS.flower.z);
   decor.flower(top.x + 3, top.z - 3, 22, 7);
 
-  decor.pod(GRANDMOTHER.x + 1.9, GRANDMOTHER.z - 0.6, 1.2);
-
   createOldPod(group, heightAt, colliders);
 
   // The wrecked survey skiff.

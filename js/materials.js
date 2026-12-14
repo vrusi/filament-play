@@ -26,6 +26,20 @@ const solid = (color, extra = {}) =>
   hushed(new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, ...extra }));
 const bright = color => hushed(new THREE.MeshBasicMaterial({ color }));
 
+// A soft edge of light round a rounded shape, so it does not look like plastic.
+function rimmed(material, strength = 0.6) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+       float rim = pow(1.0 - saturate(dot(geometry.normal, geometry.viewDir)), 2.5);
+       reflectedLight.indirectDiffuse += diffuseColor.rgb * rim * ${strength.toFixed(2)};`);
+  };
+  material.customProgramCacheKey = () => 'rim' + strength + before;
+  return material;
+}
+
 // The sky light and low sun that everything solid is lit by.
 function addDaylight(scene) {
   const sun = new THREE.DirectionalLight(0xffe9c8, 0.55);

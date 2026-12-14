@@ -10,6 +10,7 @@ const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
 
 addDaylight(scene);
 
+const bloom = createBloom(renderer);
 const sky = createSky();
 scene.add(sky);
 let hero;
@@ -28,7 +29,7 @@ let network;
 function buildHero() {
   if (hero) {
     scene.remove(hero);
-    disposeTree(hero);
+    disposePerson(hero);
   }
   hero = makeHero(character);
   scene.add(hero);
@@ -72,7 +73,11 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  bloom.resize();
 }
+
+// The day on the terrace is already bright, so it glows far less than the night.
+const draw = () => bloom.render(scene, camera, crossing.phase === 'arrived' ? 0.08 : 0.28);
 
 function onPress(code) {
   if (intro.active) return intro.press(code);
@@ -132,7 +137,7 @@ renderer.setAnimationLoop(now => {
   last = now;
   document.body.classList.toggle('away', intro.active || menu.open);
   if (intro.active) return intro.render(dt);
-  if (menu.open) return renderer.render(scene, camera); // the world waits
+  if (menu.open) return draw(); // the world waits
   played += dt;
   updateHelp(played);
   update(dt);
@@ -148,5 +153,5 @@ renderer.setAnimationLoop(now => {
   updatePlace(dt, crossing.phase === 'arrived' ? null : player);
   updateNotice(dt);
   drawMap(world, player, hero.rotation.y);
-  renderer.render(scene, camera);
+  draw();
 });
