@@ -43,6 +43,8 @@ const PELL_INTRO = [
   pell('pell_intro_19', 'Plenty of offworlders did, before the Quiet. Traders, scholars.'),
   pell('pell_intro_20', 'Not many since.', { mood: 'dim' }),
   pell('pell_intro_21', "I'm Pell. Ember will want to see you. Walk in with me and the light-bearers will let you speak first. Walk in alone and they'll have decided what you are before you open your mouth."),
+  pell('pell_intro_21b', "Don't mistake it for kindness. Whoever walks you in will be standing next to you when Ember decides what you are. My family hasn't stood next to anything that mattered in nine years."),
+  pell('pell_intro_21c', "That's the reason I'd give Ember, anyway.", { note: 'a pause', mood: 'pale' }),
   tell('pell_intro_22', 'Pell joins you.'),
 ];
 

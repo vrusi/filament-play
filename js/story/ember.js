@@ -21,6 +21,15 @@ const EMBER_MEETING = [
   ] },
   ember('ember_meet_13', "Two settlements on the eastern ridge, Brightfall and Lowhum, are on threads so thin I can count the seasons they have left. If you can do to their beacons what you did in the Quiet, do it. Then we'll talk about what you are."),
   ember('ember_meet_14', "Both roads went into the Quiet years ago. Before that, the lightweavers reached Lowhum another way: east along the ridge, and down from above. There was a beacon up there once. If it's still standing, nobody has touched it in sixty years."),
+  { options: [
+    { id: 'ember_meet_14a', text: 'And in return? I need a way off this moon.' },
+    { id: 'ember_meet_14b', text: "Your settlements aren't my problem. Getting off this moon is.", then: [
+      ember('ember_meet_15', 'They are if you want to leave.')] },
+  ] },
+  ember('ember_meet_16', "There's one way off this moon that doesn't need a ship: the Cold Ring, in the highest flower. It's been dead sixty years. We've tried."),
+  ember('ember_meet_17', "Light Brightfall and Lowhum, then come back to me, and I'll feed a thread up to it. What it does with the thread is your affair."),
+  pell('ember_meet_18', "She's selling you a dead gate.", { note: 'to you', mood: 'dimViolet' }),
+  ember('ember_meet_19', "I'm selling what I have. So is she.", { note: 'a glance at Pell' }),
 ];
 
 const EMBER_DEBATE = [

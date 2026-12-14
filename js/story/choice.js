@@ -2,6 +2,11 @@
 
 const emberChoice = (choice, change) => s => { s.choice = choice; s.trust += change; };
 
+// Both cold beacons are lit: time to go back.
+const PELL_BOTH_LIT = [
+  pell('both_lit_01', "That's both. Now we go back and find out whether Ember keeps her word."),
+];
+
 const EMBER_CHOICE = [
   tell('ember_choice_01', 'Both beacons are lit. Vell crowd around the main beacon, some reaching for it. Ember and the light-bearers stand in front of it.'),
   ember('ember_choice_02', "You see what you've done. They all want to touch it now."),
@@ -51,4 +56,5 @@ const EMBER_CHOICE = [
       ember('ember_choice_29', "They want light. Everyone wants light. That isn't a policy."),
       pell('ember_choice_30', "For once she's right. Wanting isn't a plan.")] },
   ] },
+  ember('ember_choice_31', "The thread's going up to the Ring. That was the bargain."),
 ];

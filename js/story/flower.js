@@ -1,8 +1,13 @@
 // Scene 7: the highest flower and the Cold Ring.
 
+// At the ring before Ember has had her answer.
+const PELL_RING_EARLY = [
+  pell('ring_early_01', "Dead, like Ember said. She won't feed it until you've done your side and gone back to her.", { note: 'looking up at the ring', mood: 'dim' }),
+];
+
 const PELL_FLOWER = [
   tell('flower_00', 'The tallest bloom on the moon. At its heart, half wrapped in petals, stands the Cold Ring: a grey crystal gate, dead since before Pell was born. The Zirevi planet fills the sky, with crystal cities glittering on its night side.'),
-  pell('flower_00b', "The Cold Ring. The Zirevi built a door to us, and when the Quiet came they shut it. That's the story, anyway."),
+  pell('flower_00b', "The Zirevi built a door to us, and when the Quiet came they shut it. That's the story, anyway."),
   pell('flower_01', "If you do this, they can reach us. Sixty years of stories about the Zirevi, and now we find out which ones are true."),
   { options: [
     { id: 'flower_01a', text: 'What if none of them are?', then: [

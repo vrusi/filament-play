@@ -67,6 +67,12 @@ function startScene(stage, player) {
              near(tileCenter(ANCHORS.ridge.x, ANCHORS.ridge.z), STORM.trigger)) {
     storm.begin(world, player);
     begin(PELL_STORM, 'pell', player);
+  } else if (story.metEmber && !story.choice && !story.reminded && beacon('brightfall').lit && beacon('lowhum').lit) {
+    story.reminded = true;
+    begin(PELL_BOTH_LIT, 'pell', player);
+  } else if (story.metEmber && !story.choice && !story.ringEarly && near(tileCenter(ANCHORS.flower.x, ANCHORS.flower.z), 10)) {
+    story.ringEarly = true;
+    begin(PELL_RING_EARLY, 'pell', player);
   } else if (!story.drawings && beacon('lowhum').lit && near(OLD_POD, 6) && player.z < OLD_POD.z - 1.5) {
     story.drawings = true;
     stand(actors.pell, OLD_POD.x + 1.6, OLD_POD.z - 2.2);

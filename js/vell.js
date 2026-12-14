@@ -66,7 +66,7 @@ function buildVell(name) {
   if (!vellBuilt.has(name)) {
     const look = VELL_LOOKS[name];
     const body = makeFigure({
-      skin: look.skin, hair: look.down, brow: 0x8a7fb0, cloth: look.garment[0], sleeve: look.skin, trim: look.garment[1],
+      skin: look.skin, hair: look.down, brow: 0x8a7fb0, cloth: look.garment[0], sleeve: look.skin,
       legs: look.skin, boots: look.skin, eyes: [1.3, 2], ears: null, plain: true,
       figure: { shoulders: 0.155, waist: 0.092, hips: 0.11, longHair: false },
     }, VELL_SKIN, vellParts(look));

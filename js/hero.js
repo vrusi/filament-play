@@ -1,7 +1,7 @@
 // People with a chosen appearance: you, and the Zirevi you meet.
 // Plain materials: your own light keeps you in colour, even in the Hush.
 
-const WHITE = new THREE.Color(0xf0e6d2);
+const SUIT_TINT = new THREE.Color(0xaab4e0);
 
 // `figure` and `cloth` replace what the choices would give. A `robe` reaches the floor.
 function makePerson(character, { figure = GENDERS[character.gender] || GENDERS.woman, cloth, robe = false } = {}) {
@@ -11,7 +11,8 @@ function makePerson(character, { figure = GENDERS[character.gender] || GENDERS.w
   const width = shape.width * BUILDS[character.build].width;
   const light = LIGHT_COLORS[character.light];
   const skinColor = colors.skins[character.skin], hair = colors.hairs[character.hair];
-  const coat = echoed ? skinColor : cloth ?? CLOTHES[character.clothes];
+  // The chosen colour, lifted a little so the suit reads against the night.
+  const coat = echoed ? skinColor : cloth ?? new THREE.Color(CLOTHES[character.clothes]).lerp(SUIT_TINT, 0.2).getHex();
   const material = new THREE.MeshStandardMaterial(echoed
     ? { color: 0x656c94, vertexColors: true, flatShading: true, emissive: skinColor, emissiveIntensity: 0.42, transparent: true, opacity: 0.74 }
     : { vertexColors: true, flatShading: true, roughness: 0.85 });
@@ -19,15 +20,15 @@ function makePerson(character, { figure = GENDERS[character.gender] || GENDERS.w
 
   const person = makeFigure({
     skin: skinColor, hair, brow: new THREE.Color(hair).multiplyScalar(0.45).getHex(),
-    cloth: coat, sleeve: coat, trim: new THREE.Color(coat).lerp(WHITE, 0.55).getHex(),
-    legs: echoed ? skinColor : 0x26233f, boots: echoed ? skinColor : 0x4a3830, line: light,
+    cloth: coat, sleeve: coat,
+    legs: echoed ? skinColor : new THREE.Color(coat).multiplyScalar(0.62).getHex(), boots: echoed ? skinColor : 0x33364f,
     eyes: FACES[character.face].eyes, ears: shape.features === 'ears' ? 'pointed' : 'round',
     crest: shape.features === 'crest', figure, robe,
   }, material);
 
   // Light lines under the skin of the face, and fins where a people has them.
   const shine = new THREE.MeshBasicMaterial({ color: light });
-  const lines = [[new THREE.BoxGeometry(0.006, 0.05, 0.004), placed(0, 1.832, 0.118)]];
+  const lines = [[new THREE.BoxGeometry(0.006, 0.05, 0.004), placed(0, 1.832, 0.118)], ...suitLights({ robe })];
   for (const side of [-1, 1]) lines.push([new THREE.BoxGeometry(0.006, 0.045, 0.004), placed(side * 0.064, 1.722, 0.108, 0, side * 0.55, -side * 0.85)]);
   person.add(new THREE.Mesh(mergeParts(lines), shine));
   if (shape.features === 'fins') {
