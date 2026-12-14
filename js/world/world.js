@@ -24,6 +24,7 @@ function buildWorld(seed) {
     grow(dt);
     drift(dt);
     for (const wake of windows) wake(beacons);
+    for (const beacon of beacons) beacon.spin(dt);
   };
   group.add(createHushBanks(rand, heightAt));
 

@@ -3,41 +3,9 @@
 function buildLandmarks(group, heightAt, life, colliders, decor) {
   // 5. Landmarks.
   const beacons = [];
-  // A beacon: a stepped plinth and three curved prongs holding a crystal.
-  const plinth = mergeParts([[tinted(loft([[-0.2, 1.25], [0.25, 1.1], [0.27, 0.85], [0.55, 0.72]], 7), 0x35335c, 0x7a75a6)]]);
-  const prongs = mergeParts([0, 1, 2].map(i => [tinted(
-    sweep([[0, 0.5, 0.34], [0, 1.5, 0.2], [0, 2.3, 0.5], [0, 3.05, 0.52], [0, 3.55, 0.24]], [0.14, 0.09, 0.08, 0.06, 0.008], 5), 0x55527e, 0xb6abd8),
-    placed(0, 0, 0, 0, i / 3 * Math.PI * 2)]));
-  const gem = loft([[-0.55, 0.02], [0, 0.34], [0.6, 0.02]], 6);
-  const stone = solid(0xffffff, { vertexColors: true }), dead = solid(0x55536e), lit = bright(COLORS.filament);
-  // `lean` tilts a forgotten beacon that has stood untouched since the Quiet.
+  const kit = createBeaconKit();
   const beacon = (key, name, x, z, lean = 0) => {
-    const y = heightAt(x, z), tower = new THREE.Group();
-    tower.position.set(x, y, z);
-    tower.rotation.set(lean, 0, lean * 0.6);
-    const part = (geometry, material, height = 0) => {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.y = height;
-      mesh.castShadow = mesh.receiveShadow = true;
-      tower.add(mesh);
-      return mesh;
-    };
-    part(plinth, stone);
-    part(prongs, stone);
-    const head = part(gem, dead, 2.75);
-    group.add(tower);
-    const shine = glow(COLORS.filament, 3.2, 0.6);
-    tower.updateMatrixWorld();
-    head.getWorldPosition(shine.position);
-    shine.material.fog = false;
-    shine.visible = false;
-    group.add(shine);
-    beacons.push({ key, name, x, z, lit: false,
-      light() {
-        this.lit = true;
-        head.material = lit;
-        shine.visible = true;
-      } });
+    beacons.push(placeBeacon(group, kit, key, name, x, heightAt(x, z), z, lean));
     life.push({ x, z });
     colliders.push({ x, z, r: 0.9, always: true });
   };

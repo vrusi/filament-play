@@ -1,5 +1,6 @@
 // What people wear: a surveyor's pressure suit, or for the Zirevi a long coat
-// over one. The Vell wear neither. Measures match figure.js.
+// over one. `plain` is only the fitted body of it, which the Vell build on.
+// Measures match figure.js.
 
 const PLATE = 0xaeb2cc, PLATE_SHADE = 0x6f749a, SEAL = 0x2a2e48, STRAP = 0x454a6e;
 const piece = (geometry, color, matrix) => [tinted(geometry, color), matrix];
@@ -11,7 +12,7 @@ function suitParts(look) {
   const cloth = look.cloth, shade = new THREE.Color(cloth).multiplyScalar(0.72).getHex();
   const torso = [[1.13, waist, 0.088], [1.3, shoulders * 0.8, 0.118], [1.43, shoulders, 0.1], [1.51, shoulders * 0.7, 0.08], [1.55, 0.06, 0.06]];
   const bottom = look.robe ? [0.56, hips * 1.22, 0.13, 0, -0.008, 0.08]
-    : look.plain ? [0.82, hips * 1.14, 0.125, 0, -0.008, 0.09] : [0.9, hips * 0.82, 0.088];
+    : [0.9, hips * 0.82, 0.088];
   const parts = [[tinted(loft([bottom, [0.99, hips, 0.108], ...torso]), shade, cloth)]];
   if (look.plain) return parts;
 

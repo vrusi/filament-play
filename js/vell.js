@@ -1,10 +1,12 @@
 // Vell: slight, pale people with large dark eyes, feathered antennae, a ruff of
-// down, a garment of petals and wings on their backs. They speak in light.
+// down and wings on their backs. They wear close suits threaded with Filament,
+// which is their technology, and speak in light.
 
+// suit, harness, the light in the threads, and the wings' root and tip.
 const VELL_LOOKS = {
-  pell:  { skin: 0xd9d2ee, down: 0xfbf7ff, garment: [0x5a46a0, 0xb8a2e6], wing: [0x6f8fe8, 0xf0c874] },
-  ember: { skin: 0xd8c3b6, down: 0xf4e6cf, garment: [0x7a4a52, 0xd8a870], wing: [0x8a7fa8, 0xc8ac7c] },
-  grey:  { skin: 0xbcb8cc, down: 0xd8d4e0, garment: [0x4a4866, 0x8f8aab], wing: [0x77759a, 0xa8a4bc] },
+  pell:  { skin: 0xd9d2ee, down: 0xfbf7ff, suit: 0x3b3570, harness: 0xaeb2cc, thread: 0x9fe8ff, wing: [0x5f7fd8, 0xc9d8f4] },
+  ember: { skin: 0xd8c3b6, down: 0xf4e6cf, suit: 0x553845, harness: 0xc0a47c, thread: 0xffcf7a, wing: [0x77698f, 0xd6c4a8] },
+  grey:  { skin: 0xbcb8cc, down: 0xd8d4e0, suit: 0x3a3a52, harness: 0x8f93a8, thread: 0xb9c2d8, wing: [0x66647f, 0xb4b2c4] },
 };
 
 // The parts only a Vell has, in the same measures as a person.
@@ -13,7 +15,7 @@ function vellParts(look) {
   // Antennae: a fine stem carrying a broad feather.
   for (const side of [-1, 1]) {
     add(sweep(mirror(side, [[0.035, 1.9, 0.06], [0.075, 2.01, 0.07], [0.13, 2.07, 0.05]]), [0.009, 0.007, 0.006], 4), look.down);
-    add(petalShape(0.34, 0.25, -0.35), look.garment[1], look.down, placed(side * 0.12, 2.06, 0.05, -0.25, 0, -side * 1.05, 0.24));
+    add(petalShape(0.34, 0.25, -0.35), look.thread, look.down, placed(side * 0.12, 2.06, 0.05, -0.25, 0, -side * 1.05, 0.24));
   }
   // Down at the throat: two rings of soft points.
   for (const [count, height, out, long] of [[11, 1.53, 0.07, 0.11], [9, 1.57, 0.05, 0.08]]) {
@@ -23,15 +25,23 @@ function vellParts(look) {
         [x * (out + long), height - 0.07, z * (out * 0.7 + long * 0.55)]], [0.028, 0.038, 0.002], 4), look.down);
     }
   }
-  // Petals falling from the waist, in two layers.
-  for (const [count, top, long, turn] of [[9, 1.14, 0.5, 0], [9, 1.12, 0.36, 0.5]]) {
-    for (let i = 0; i < count; i++) {
-      const a = (i + turn) / count * Math.PI * 2;
-      const petal = petalShape(0.3, 0.3, turn ? -0.22 : -0.14);
-      add(petal, look.garment[1], look.garment[0], placed(Math.sin(a) * 0.1, top, Math.cos(a) * 0.082, 0.22, a + Math.PI, Math.PI, 0.5, long, 0.5));
-    }
-  }
+  // The harness: straps to a node on the chest, a belt, cuffs at the throat and
+  // the mount the wings grow their threads from.
+  for (const side of [-1, 1]) add(sweep([[side * 0.13, 1.47, 0.07], [side * 0.05, 1.37, 0.115], [0, 1.31, 0.12]], [0.012, 0.012, 0.01], 4), look.harness);
+  add(loft([[1.09, 0.112, 0.102], [1.135, 0.104, 0.098]], 8), look.harness);
+  add(loft([[-0.03, 0.035], [0, 0.085], [0.03, 0.035]], 6).rotateX(Math.PI / 2), look.harness, undefined, placed(0, 1.36, -0.12));
   return parts;
+}
+
+// The lines of light threaded through the suit.
+function vellThreads() {
+  const threads = [], line = (points, radius = 0.0055) => threads.push([sweep(points, points.map(() => radius), 4)]);
+  for (const side of [-1, 1]) {
+    line([[side * 0.1, 1.46, 0.092], [side * 0.03, 1.33, 0.128], [side * 0.055, 1.14, 0.104], [side * 0.085, 0.98, 0.112]]);
+    line([[side * 0.02, 1.36, -0.135], [side * 0.05, 1.2, -0.1], [side * 0.07, 1.0, -0.108]]);
+  }
+  threads.push([new THREE.OctahedronGeometry(1, 0), placed(0, 1.31, 0.135, 0, 0, 0, 0.022, 0.032, 0.012)]);
+  return mergeParts(threads);
 }
 
 // One wing as flat facets fanned from its root, dark at the root and gold at the tip.
@@ -59,18 +69,25 @@ function wingShape([root, tip]) {
 }
 
 const VELL_SKIN = solid(0xffffff, { vertexColors: true, side: THREE.DoubleSide, emissive: 0x1c1830 });
-const VELL_WING = solid(0xffffff, { vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a2a4a, transparent: true, opacity: 0.86, depthWrite: false });
+const VELL_WING = solid(0xffffff, { vertexColors: true, side: THREE.DoubleSide, emissive: 0x1c1c38, transparent: true, opacity: 0.62, depthWrite: false });
 const vellBuilt = new Map(); // one body and wing per look, shared
+
+// Threads of light running out across a wing from its root.
+const WING_VEINS = mergeParts([[[0.45, 0.45], [0.92, 0.72]], [[0.5, 0.2], [0.82, 0.32]], [[0.28, 0.4], [0.5, 0.64]],
+  [[0.3, -0.24], [0.52, -0.46]], [[0.16, -0.3], [0.26, -0.58]]].map(([mid, end]) =>
+  [sweep([[0, 0, 0.012], [...mid, 0.03], [...end, 0.03]], [0.009, 0.006, 0.002], 4)]));
 
 function buildVell(name) {
   if (!vellBuilt.has(name)) {
     const look = VELL_LOOKS[name];
     const body = makeFigure({
-      skin: look.skin, hair: look.down, brow: 0x8a7fb0, cloth: look.garment[0], sleeve: look.skin,
-      legs: look.skin, boots: look.skin, eyes: [1.3, 2], ears: null, plain: true,
+      skin: look.skin, hair: look.down, brow: 0x8a7fb0, cloth: look.suit, sleeve: look.suit,
+      legs: look.suit, boots: look.harness, eyes: [1.3, 2], ears: null, plain: true,
       figure: { shoulders: 0.155, waist: 0.092, hips: 0.11, longHair: false },
     }, VELL_SKIN, vellParts(look));
-    vellBuilt.set(name, { body, wing: wingShape(look.wing) });
+    const light = bright(look.thread);
+    body.add(new THREE.Mesh(vellThreads(), light));
+    vellBuilt.set(name, { body, wing: wingShape(look.wing), light });
   }
   return vellBuilt.get(name);
 }
@@ -86,7 +103,9 @@ function makeVell({ size = 1, rest = MOODS.calm, strength = 0.35, spread = 1, lo
     hinge.position.set(side * 0.04, 1.36, -0.12);
     const wing = new THREE.Mesh(built.wing, VELL_WING);
     wing.scale.x = side;
-    hinge.add(wing);
+    const veins = new THREE.Mesh(WING_VEINS, built.light);
+    veins.scale.x = side;
+    hinge.add(wing, veins);
     body.add(hinge);
     return { hinge, side };
   });
