@@ -39,7 +39,7 @@ function makePerson(character, { figure = GENDERS[character.gender] || GENDERS.w
   // The group outside is what the game turns and moves.
   const outer = new THREE.Group();
   outer.add(person);
-  outer.userData.animate = person.userData.animate;
+  Object.assign(outer.userData, person.userData, { body: person });
   return outer;
 }
 

@@ -7,6 +7,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #141a33; color: #ece6f2; font: 15px/1.5 system-ui, sans-serif; }
 canvas { display: block; }
 #arrive { position: fixed; inset: 0; background: #ece6f2; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+#dark { position: fixed; inset: 0; background: #07080f; opacity: 0; pointer-events: none; }
 #veil { position: fixed; inset: 0; background: #6d7280; opacity: 0; pointer-events: none; }
 #place { position: fixed; top: 8%; width: 100%; text-align: center; font: 30px var(--serif); letter-spacing: .14em; opacity: 0; transition: opacity 1s; pointer-events: none; text-shadow: 0 0 14px #000 }
 #help { position: fixed; left: 16px; bottom: 16px; padding: 8px 16px; background: var(--night); clip-path: var(--cut); font-size: 13px; color: var(--soft); transition: opacity 2s; pointer-events: none }
@@ -32,6 +33,7 @@ canvas { display: block; }
 #more { margin-top: 8px; font-size: 12px; color: #8f8bb0; text-align: right; }
 body.talking #help, body.talking #prompt { display: none; }
 body.across #map { display: none; }
+body.waking #map, body.waking #help, body.waking #place { visibility: hidden; }
 #intro, #menu { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; }
 #intro { cursor: pointer; }
 #menu { background: #07080fb3; }

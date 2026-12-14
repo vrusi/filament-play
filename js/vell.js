@@ -98,7 +98,8 @@ function makeVell({ size = 1, rest = MOODS.calm, strength = 0.35, spread = 1, lo
   let flying = false;
 
   const was = new THREE.Vector3();
-  const limbs = body.children.slice(1, 5); // the arms and legs, as makeFigure adds them
+  // The arms and legs, as makeFigure adds them: each with its elbow or knee inside.
+  const limbs = body.children.slice(1, 5).map((limb, i) => ({ limb, joint: limb.children[0], swing: i === 1 || i === 2 ? -1 : 1 }));
   let stride = 0, last = 0;
   return {
     group,
@@ -123,8 +124,11 @@ function makeVell({ size = 1, rest = MOODS.calm, strength = 0.35, spread = 1, lo
       const moving = group.position.distanceTo(was) > dt * 0.6;
       was.copy(group.position);
       stride = clamp(stride + (moving ? dt : -dt) * 5, 0, 1);
-      limbs.forEach((limb, i) => {
-        limb.rotation.x = flying ? 0.3 : Math.sin(time * 9 + (i === 1 || i === 2 ? Math.PI : 0)) * 0.45 * stride;
+      limbs.forEach((part, i) => {
+        stepLimb(part, i % 2, time * 9, stride);
+        if (!flying) return;
+        part.limb.rotation.x = 0.25; // trailing
+        part.joint.rotation.x = i % 2 ? 0.7 : -0.5;
       });
       const angle = flying ? 0.45 + Math.sin(time * 13) * 0.55
         : (1 - spread) * 1.15 + 0.25 + Math.sin(time * 1.6) * 0.12 * spread;

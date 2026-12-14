@@ -19,6 +19,7 @@ let hero;
 const storm = createStorm(scene, sky);
 const crossing = createCrossing(scene, sky, renderer);
 const cast = createCast(scene, storm, crossing);
+const waking = createWaking();
 
 const FIRST_SEED = Number(location.hash.slice(1)) || 12; // the world a new game starts in
 const START_VIEW = { yaw: -0.75, pitch: 0.38, dist: 9 };
@@ -46,6 +47,7 @@ function loadWorld(lit = ['undergold']) {
   }
   network?.dispose();
   resetReveal();
+  waking.stop();
   world = buildWorld(seed);
   scene.add(world.group);
   network = createNetwork(scene, world, mulberry32(seed + 1));
@@ -70,6 +72,7 @@ function newGame(chosen) {
   buildHero();
   seed = FIRST_SEED;
   loadWorld();
+  waking.begin(world, player, hero, () => network.lightBeacon(world.beacons.find(b => b.key === 'paleward')));
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
@@ -88,6 +91,10 @@ function onPress(code) {
     return menu.escape();
   }
   if (menu.open) return;
+  if (waking.active) {
+    if (/^(Key[WASDE]|Arrow|Space|Enter)/.test(code)) waking.rise();
+    return;
+  }
   if (cast.talking) {
     if (code === 'KeyE' || code === 'Enter' || code === 'Space') { keys.delete(code); cast.advance(); }
     if (code === 'KeyH') toggleHistory();
@@ -103,8 +110,10 @@ function onPress(code) {
 
 function update(dt) {
   if (cast.talking) keys.clear(); // you stand still while talking
-  const walking = !crossing.carrying && movePlayer(dt, player, world, view, hero);
+  if (waking.active) keys.clear(); // getting up takes all of you
+  const walking = !crossing.carrying && !waking.active && movePlayer(dt, player, world, view, hero);
   hero.userData.animate(dt, walking && player.grounded);
+  waking.update(dt, world, player, hero);
   hero.position.set(player.x, player.y, player.z);
   moveShadows(hero.position);
   world.marks.update(dt, player);
@@ -112,13 +121,14 @@ function update(dt) {
   const other = cast.speaker;
   if (other) hero.rotation.y = Math.atan2(other.x - player.x, other.z - player.z);
   updateCamera(dt, camera, world, view, player, other);
+  waking.film(camera, player);
   sky.position.copy(camera.position);
 }
 
 addEventListener('resize', resize);
 setupControls(renderer.domElement, view, {
   onPress,
-  onClick: () => { if (cast.talking) cast.advance(); },
+  onClick: () => (cast.talking ? cast.advance() : waking.rise()),
 });
 setupPanel({ onContinue: () => cast.advance(), onChoose: i => cast.choose(i) });
 const intro = createIntro(renderer);
@@ -153,7 +163,7 @@ renderer.setAnimationLoop(now => {
   storm.update(dt, { world, player, paused: cast.talking });
   updatePrompt();
   autosave();
-  updatePlace(dt, crossing.phase === 'arrived' ? null : player);
+  updatePlace(dt, waking.active || crossing.phase === 'arrived' ? null : player);
   updateNotice(dt);
   drawMap(world, player, hero.rotation.y);
   draw();

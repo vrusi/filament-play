@@ -3,6 +3,10 @@
 let action = null;
 const learned = new Set();
 function updatePrompt() {
+  if (waking.active) {
+    action = null;
+    return showPrompt(waking.prompt);
+  }
   const near = world.beacons.find(b => !b.lit && Math.hypot(player.x - b.x, player.z - b.z) < 3.5);
   if (near && !COLD_BEACONS.includes(near.key)) {
     action = { kind: 'beacon', prompt: '<b>E</b> · Touch the beacon', run: () => network.lightBeacon(near) };

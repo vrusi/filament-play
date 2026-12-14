@@ -56,6 +56,15 @@ function coatParts(look) {
   return parts;
 }
 
+// One limb at `step` of a walk. A knee bends while its leg swings forward, and an
+// elbow stays a little crooked.
+function stepLimb({ limb, joint, swing }, isLeg, step, stride) {
+  limb.rotation.x = Math.sin(step) * 0.5 * stride * swing;
+  joint.rotation.x = isLeg
+    ? Math.max(0, -Math.cos(step) * swing) * 1.1 * stride
+    : -(0.3 + Math.max(0, -Math.sin(step) * swing) * 0.5) * stride;
+}
+
 // Returns a group with swinging arms and legs. `look` says what colour and shape.
 // `plain` leaves out the coat's details, and `extras` are parts added by the caller.
 function makeFigure(look, material, extras = []) {
@@ -74,27 +83,38 @@ function makeFigure(look, material, extras = []) {
     [1.805, 0.114, 0.118], [1.875, 0.096, 0.108, 0, -0.01], [1.925, 0.044, 0.05, 0, -0.012]], 10), look.skin);
   add([...coatParts(look), [neck], [head], ...faceParts(look), ...(look.hair === null ? [] : hairParts(look.hair, look.figure.longHair, look.crest)), ...extras]);
 
+  // Each limb is two pieces: the lower one hangs from an elbow or a knee.
+  const jointed = (upper, lower, [jx, jy, jz], x, y, swing) => {
+    const limb = add(upper, x, y);
+    const joint = add(lower, 0, 0, limb);
+    joint.geometry.translate(-jx, -jy, -jz);
+    joint.position.set(jx, jy, jz);
+    limbs.push({ limb, joint, swing });
+  };
   const { shoulders } = look.figure;
   for (const side of [-1, 1]) {
     const x = side * (shoulders - 0.03), elbow = [side * 0.045, -0.29, -0.012], wrist = [side * 0.07, -0.55, 0.018];
     const cuff = [side * 0.066, -0.5, 0.012];
-    const arm = [
-      [tinted(sweep([[0, 0.035, 0], [side * 0.012, -0.03, 0], elbow, wrist], [0.03, 0.058, 0.042, 0.036], 6), look.sleeve)],
+    const upper = [[tinted(sweep([[0, 0.035, 0], [side * 0.012, -0.03, 0], elbow], [0.03, 0.058, 0.043], 6), look.sleeve)]];
+    const lower = [
+      [tinted(sweep([elbow, wrist], [0.042, 0.036], 6), look.sleeve)],
       [tinted(sweep([cuff, wrist], [0.043, 0.042], 6), look.trim)],
       [tinted(sweep([wrist, mirror(side, [[0.078, -0.61, 0.026]])[0], mirror(side, [[0.076, -0.665, 0.032]])[0]], [0.026, 0.033, 0.012], 5), look.skin)],
       [tinted(sweep([mirror(side, [[0.066, -0.575, 0.03]])[0], mirror(side, [[0.05, -0.625, 0.062]])[0]], [0.015, 0.006], 4), look.skin)],
     ];
-    if (look.line) arm.push([tinted(new THREE.BoxGeometry(0.008, 0.07, 0.014), look.line), placed(side * 0.099, -0.61, 0.028)]);
-    limbs.push({ limb: add(arm, x, 1.44), swing: -side * 0.7 });
+    if (look.line) lower.push([tinted(new THREE.BoxGeometry(0.008, 0.07, 0.014), look.line), placed(side * 0.099, -0.61, 0.028)]);
+    jointed(upper, lower, elbow, x, 1.44, -side * 0.7);
 
-    const leg = [
-      [tinted(sweep([[0, 0, 0], [0, -0.44, 0.012], [0, -0.82, -0.006]], [0.088, 0.056, 0.04], 6), look.legs)],
+    const knee = [0, -0.44, 0.012];
+    const thigh = [[tinted(sweep([[0, 0, 0], knee], [0.088, 0.056], 6), look.legs)]];
+    const shin = [
+      [tinted(sweep([knee, [0, -0.82, -0.006]], [0.058, 0.04], 6), look.legs)],
       [tinted(loft(look.plain
         ? [[-0.98, 0.036, 0.085, 0, 0.03], [-0.94, 0.036, 0.07, 0, 0.022], [-0.88, 0.028, 0.032], [-0.78, 0.041, 0.043]]
         : [[-0.98, 0.066, 0.125, 0, 0.038], [-0.925, 0.064, 0.115, 0, 0.032], [-0.88, 0.05, 0.062, 0, 0],
           [-0.72, 0.062, 0.066, 0, -0.008], [-0.6, 0.066, 0.068, 0, -0.004], [-0.56, 0.078, 0.08, 0, -0.004]], 7), look.boots)],
     ];
-    limbs.push({ limb: add(leg, side * 0.082, 0.98), swing: side });
+    jointed(thigh, shin, knee, side * 0.082, 0.98, side);
   }
 
   let stride = 0, step = 0; // how much the limbs swing (0 to 1), and where in the step they are
@@ -102,7 +122,8 @@ function makeFigure(look, material, extras = []) {
     if (!walking && !stride) return;
     stride = clamp(stride + (walking ? dt : -dt) * 6, 0, 1);
     step += dt * 9;
-    for (const { limb, swing } of limbs) limb.rotation.x = Math.sin(step) * 0.5 * stride * swing;
+    limbs.forEach((part, i) => stepLimb(part, i % 2, step, stride));
   };
+  group.userData.limbs = limbs; // right arm and leg, then left
   return group;
 }

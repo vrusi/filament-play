@@ -8,6 +8,7 @@ let autosaveDue = false, savedBeacons = 0;
 function saveBlocked() {
   if (!store.available) return 'This browser will not store saves.';
   if (cast.talking) return 'Not in the middle of a conversation.';
+  if (waking.active) return 'Not until you are on your feet.';
   if (storm.active) return 'Not while the Quiet is on you.';
   if (crossing.phase === 'through') return 'Not in the middle of crossing.';
   return null;
