@@ -46,7 +46,9 @@ function makeTerrace() {
     terrace.add(mesh);
     return mesh;
   };
-  add(new THREE.CylinderGeometry(8, 3, 1.6, 6), ZIREVI.floor, 0, -0.8, 0);
+  add(new THREE.CylinderGeometry(8, 3, 1.6, 6), ZIREVI.floor, 0, -0.8, 0).receiveShadow = true;
+  // Gold inlaid in the floor, six-sided like the crystal it was grown from.
+  for (const radius of [2.6, 5.6]) add(new THREE.RingGeometry(radius, radius + 0.09, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2), ZIREVI.gold, 0, 0.012, 0);
   // The twin of the Cold Ring, kept lit for sixty years. You arrive through it, at the near edge.
   const twin = makeGate();
   twin.position.z = -5;

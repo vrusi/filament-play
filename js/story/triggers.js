@@ -36,23 +36,23 @@ function gateScene({ story, crossing, arrive, begin }, player) {
 }
 
 // Scenes that start by themselves.
-function startScene(stage, dt, player) {
-  const { story, world, actors, grandmother, storm, beacon, distance, stand, gather, begin } = stage;
+function startScene(stage, player) {
+  const { story, world, actors, grandmother, storm, beacon, distance, stand, gather, begin, welcome, flying } = stage;
   if (storm.active) return stormScene(stage, player);
   if (story.flower) return gateScene(stage, player);
 
   const near = (place, metres) => Math.hypot(player.x - place.x, player.z - place.z) < metres;
   const oneLit = beacon('brightfall').lit || beacon('lowhum').lit;
   if (!story.metPell) {
-    if (!beacon('paleward').lit || (stage.arrival -= dt) > 0) return;
-    story.metPell = true;
-    // Land on the far side of you from the beacon, so it does not block the view.
-    const lamp = beacon('paleward');
-    const length = Math.hypot(player.x - lamp.x, player.z - lamp.z) || 1;
-    stand(actors.pell, player.x + (player.x - lamp.x) / length * 3, player.z + (player.z - lamp.z) / length * 3, 0.7);
-    actors.pell.group.visible = true;
-    gather(player);
-    begin(PELL_INTRO, 'pell', player);
+    // Once the beacon is lit they fly in, and the talking starts when Pell has landed.
+    if (!beacon('paleward').lit) return;
+    if (!stage.welcomed) {
+      stage.welcomed = true;
+      welcome(player);
+    } else if (!flying(actors.pell)) {
+      story.metPell = true;
+      begin(PELL_INTRO, 'pell', player);
+    }
   } else if (!story.marks && story.following && world.marks.seen) {
     story.marks = true;
     begin(PELL_MARKS, 'pell', player);
@@ -69,7 +69,7 @@ function startScene(stage, dt, player) {
     begin(PELL_STORM, 'pell', player);
   } else if (!story.drawings && beacon('lowhum').lit && near(OLD_POD, 6) && player.z < OLD_POD.z - 1.5) {
     story.drawings = true;
-    stand(actors.pell, OLD_POD.x + 1.6, OLD_POD.z - 2.2, 0.8);
+    stand(actors.pell, OLD_POD.x + 1.6, OLD_POD.z - 2.2);
     begin(PELL_DRAWINGS, 'pell', player, OLD_POD);
   } else if (story.metEmber && !story.choice && distance(actors.ember, player) < 5 &&
              beacon('brightfall').lit && beacon('lowhum').lit) {

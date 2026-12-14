@@ -9,7 +9,7 @@ function createCrossing(scene, sky, renderer) {
   const gate = makeGate(pictureOfOtherSide(renderer, DAY.low)), terrace = makeTerrace(), surface = makeSurface();
   const twin = terrace.userData.twin;
   scene.add(gate, terrace, surface);
-  const { planet, moon } = sky.userData, dome = sky.children[0].material.uniforms;
+  const { planet, moon, peaks } = sky.userData, dome = sky.children[0].material.uniforms;
   const normal = new THREE.Vector3(), side = new THREE.Vector3(), offset = new THREE.Vector3();
   let world, network, phase, light, flash, before;
 
@@ -40,7 +40,7 @@ function createCrossing(scene, sky, renderer) {
     gate.userData.setLight(0);
     gate.visible = true;
     terrace.visible = surface.visible = moon.visible = false;
-    planet.visible = true;
+    planet.visible = peaks.visible = true;
     arriveEl.style.opacity = 0;
     document.body.classList.remove('across');
   }
@@ -56,7 +56,7 @@ function createCrossing(scene, sky, renderer) {
     surface.position.copy(terrace.position);
     surface.position.y -= 1.6;
     terrace.visible = surface.visible = moon.visible = true;
-    world.group.visible = planet.visible = gate.visible = false;
+    world.group.visible = planet.visible = peaks.visible = gate.visible = false;
     network.hide();
     dome.top.value.copy(DAY.top);
     dome.low.value.copy(DAY.low);

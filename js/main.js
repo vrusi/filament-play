@@ -8,7 +8,9 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(COLORS.skyLow, 25, 115);
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
 
-addDaylight(scene);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const moveShadows = shadowsRound(addDaylight(scene));
 
 const bloom = createBloom(renderer);
 const sky = createSky();
@@ -29,7 +31,7 @@ let network;
 function buildHero() {
   if (hero) {
     scene.remove(hero);
-    disposePerson(hero);
+    disposeTree(hero);
   }
   hero = makeHero(character);
   scene.add(hero);
@@ -77,7 +79,7 @@ function resize() {
 }
 
 // The day on the terrace is already bright, so it glows far less than the night.
-const draw = () => bloom.render(scene, camera, crossing.phase === 'arrived' ? 0.08 : 0.28);
+const draw = () => bloom.render(scene, camera, crossing.phase === 'arrived' ? 0.06 : 0.2);
 
 function onPress(code) {
   if (intro.active) return intro.press(code);
@@ -104,6 +106,7 @@ function update(dt) {
   const walking = !crossing.carrying && movePlayer(dt, player, world, view, hero);
   hero.userData.animate(dt, walking && player.grounded);
   hero.position.set(player.x, player.y, player.z);
+  moveShadows(hero.position);
   world.marks.update(dt, player);
 
   const other = cast.speaker;

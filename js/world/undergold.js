@@ -6,19 +6,8 @@ const UNDERGOLD_BLOOMS = [[12, 15, 13], [72, 14, 10], [185, 16, 12], [238, 13, 9
 const UNDERGOLD_PODS = [[46, 12], [210, 11.5], [262, 10.5]];
 const UNDERGOLD_REACH = 24; // how far the gardens go
 
-function createUndergold(group, rand, heightAt, life, colliders) {
+function createUndergold(group, rand, heightAt, life, colliders, shapes, looks) {
   const centre = tileCenter(ANCHORS.undergold.x, ANCHORS.undergold.z);
-  const shapes = undergoldShapes();
-  const leafy = { vertexColors: true, side: THREE.DoubleSide };
-  const looks = {
-    shell: solid(0xffffff, { ...leafy, emissive: 0x241c46 }),
-    crown: solid(0xffffff, { ...leafy, emissive: 0x3c2a3c }),
-    leaf: solid(0xffffff, { ...leafy, emissive: 0x0c2226 }),
-    stem: solid(0x4a5a86, { emissive: 0x141c34 }),
-    warm: bright(0xe8b060),
-    spark: bright(COLORS.filament),
-  };
-
   const batches = new Map(); // "shape:look" -> matrices
   const put = (shape, look, matrix) => {
     const key = shape + ':' + look;
@@ -36,8 +25,9 @@ function createUndergold(group, rand, heightAt, life, colliders) {
   };
   const vine = (points, radius) => {
     const curve = new THREE.CatmullRomCurve3(points);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 6), looks.stem));
-    return curve;
+    const along = curve.getPoints(10).map(p => p.toArray());
+    const taper = along.map((_, i) => radius * (1.3 - i * 0.06));
+    group.add(new THREE.Mesh(tinted(sweep(along, taper, 6), 0x55699a), looks.stem));
   };
 
   // `turn` is the way it faces. A home on the ground has a tall doorway instead of a window.
@@ -72,7 +62,7 @@ function createUndergold(group, rand, heightAt, life, colliders) {
     for (let i = 0; i < 9; i++) { // strands of pollen
       const a = i * 0.7 + rand(), r = size * (0.25 + rand() * 0.45), long = 0.6 + rand() * 1.8;
       const px = top.x + Math.cos(a) * r, pz = top.z + Math.sin(a) * r;
-      put('stalk', 'stem', placed(px, headY - long, pz, 0, 0, 0, 0.6, long, 0.6));
+      put('stalk', 'stem', placed(px, headY - long, pz, 0, 0, 0, 0.4, long, 0.4));
       put('bead', 'spark', placed(px, headY - long, pz, 0, 0, 0, 0.07));
     }
     for (const side of [-1, 1]) {
@@ -125,6 +115,7 @@ function createUndergold(group, rand, heightAt, life, colliders) {
     const mesh = new THREE.InstancedMesh(shapes[shape], looks[look], matrices.length);
     matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
     mesh.frustumCulled = false;
+    mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
 

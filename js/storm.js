@@ -9,7 +9,7 @@ const veilEl = document.getElementById('veil');
 
 function createStorm(scene, sky) {
   const dome = sky.children[0].material.uniforms;
-  const beyond = [sky.userData.stars, sky.userData.planet];
+  const beyond = [sky.userData.stars, sky.userData.planet, sky.userData.peaks];
   let time, strength, exposure, parted, shelter, storm;
 
   // Draw everything as stormy as `strength` says (0 clear, 1 full).

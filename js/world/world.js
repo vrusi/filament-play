@@ -9,13 +9,14 @@ function buildWorld(seed) {
 
   const routes = routeCells();
   const cells = collapseWorld(rand, noise, routes);
-  const heightAt = buildTerrain(group, cells, routes, noise);
+  const heightAt = buildTerrain(group, cells, noise);
 
-  const decor = createDecorations(group, rand, heightAt, life, colliders);
+  const shapes = worldShapes(), looks = worldLooks();
+  const decor = createDecorations(group, rand, heightAt, life, colliders, shapes, looks);
   decor.plant(cells);
   const { beacons, marks, start, skiff } = buildLandmarks(group, heightAt, life, colliders, decor);
   const grow = decor.finish();
-  const drift = createUndergold(group, rand, heightAt, life, colliders);
+  const drift = createUndergold(group, rand, heightAt, life, colliders, shapes, looks);
   const update = dt => { grow(dt); drift(dt); };
   group.add(createHushBanks(rand, heightAt));
 

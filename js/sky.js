@@ -1,5 +1,17 @@
 // Sky, stars, the Zirevi planet and, seen from the planet, the moon. The sky moves with the camera.
 
+// A planet of flat facets, each a shade between two colours.
+function facetedGlobe(radius, dark, light, rand) {
+  const geometry = new THREE.IcosahedronGeometry(radius, 3);
+  const from = new THREE.Color(dark), to = new THREE.Color(light), c = new THREE.Color(), colors = [];
+  for (let i = 0; i < geometry.attributes.position.count; i += 3) {
+    c.copy(from).lerp(to, rand() * 0.45 + (geometry.attributes.position.getY(i) / radius + 1) * 0.27);
+    for (let k = 0; k < 3; k++) colors.push(c.r, c.g, c.b);
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return geometry;
+}
+
 function createSky() {
   const sky = new THREE.Group();
   sky.add(new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
@@ -22,8 +34,8 @@ function createSky() {
 
   const planet = new THREE.Group();
   planet.position.copy(PLANET);
-  planet.add(new THREE.Mesh(new THREE.SphereGeometry(105, 48, 32),
-    new THREE.MeshStandardMaterial({ color: 0xd9d6e8, emissive: 0x2e3152, roughness: 1, fog: false })));
+  planet.add(new THREE.Mesh(facetedGlobe(105, 0x6f6ca6, 0xb9b4d8, skyRand),
+    new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, emissive: 0x171a36, roughness: 1, fog: false })));
   const cities = [];
   for (let i = 0; i < 500; i++) {
     const v = new THREE.Vector3(skyRand() - 0.5, skyRand() - 0.5, skyRand() * 0.5).normalize().multiplyScalar(106);
@@ -37,6 +49,16 @@ function createSky() {
   planet.add(halo);
   sky.add(planet);
   sky.userData.planet = planet;
+
+  // Far peaks all round, so the land has an edge.
+  const peaks = [];
+  for (let i = 0; i < 46; i++) {
+    const a = (i + skyRand() * 0.6) / 46 * 6.283, far = 500 + skyRand() * 40, tall = 14 + skyRand() * 34;
+    peaks.push([tinted(loft([[-30, 46], [tall * 0.55, 20, 14, skyRand() * 12 - 6], [tall, 0.5]], 5), 0x2a3566, 0x222a56),
+      placed(Math.cos(a) * far, 0, Math.sin(a) * far, 0, skyRand() * 6)]);
+  }
+  sky.userData.peaks = new THREE.Mesh(mergeParts(peaks), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  sky.add(sky.userData.peaks);
 
   // The Vell moon, as the Zirevi see it. Shown only once you are across.
   const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 32, 24),

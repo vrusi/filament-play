@@ -15,7 +15,7 @@ function markTexture() {
   return new THREE.CanvasTexture(c);
 }
 const MARK = {
-  stone: new THREE.CylinderGeometry(0.85, 1.05, 0.5, 6),
+  stone: loft([[-0.25, 1.1, 0.95], [0.12, 0.98, 1.02, 0.04], [0.25, 0.86, 0.84, 0, 0.03]], 7),
   face: new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2),
   texture: markTexture(),
 };

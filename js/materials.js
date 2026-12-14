@@ -26,25 +26,27 @@ const solid = (color, extra = {}) =>
   hushed(new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, ...extra }));
 const bright = color => hushed(new THREE.MeshBasicMaterial({ color }));
 
-// A soft edge of light round a rounded shape, so it does not look like plastic.
-function rimmed(material, strength = 0.6) {
-  const before = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    before.call(material, shader, renderer);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
-      `#include <lights_fragment_end>
-       float rim = pow(1.0 - saturate(dot(geometry.normal, geometry.viewDir)), 2.5);
-       reflectedLight.indirectDiffuse += diffuseColor.rgb * rim * ${strength.toFixed(2)};`);
-  };
-  material.customProgramCacheKey = () => 'rim' + strength + before;
-  return material;
-}
+const SUN = new THREE.Vector3(-34, 46, 22);
 
 // The sky light and low sun that everything solid is lit by.
 function addDaylight(scene) {
   const sun = new THREE.DirectionalLight(0xffe9c8, 0.55);
-  sun.position.set(-40, 60, -20);
-  scene.add(new THREE.HemisphereLight(0x9fb0ff, 0x35264a, 0.85), sun);
+  sun.position.copy(SUN);
+  scene.add(new THREE.HemisphereLight(0x9fb0ff, 0x35264a, 0.85), sun, sun.target);
+  return sun;
+}
+
+// Lets the sun cast soft shadows round one spot, and returns how to move that spot.
+function shadowsRound(sun) {
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 160 });
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.03;
+  return at => {
+    sun.position.copy(at).add(SUN);
+    sun.target.position.copy(at);
+  };
 }
 
 // Soft banks of fog that mark the Hush patches.

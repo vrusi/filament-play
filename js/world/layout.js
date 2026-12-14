@@ -1,20 +1,19 @@
 // Decides which tile goes where, and draws the small map of it.
 
-// Walk each route tile by tile and remember which cells are path.
-function routeCells() {
-  const cells = new Map();
-  for (const [a, b] of ROUTES) {
-    let { x, z } = ANCHORS[a];
-    const to = ANCHORS[b];
-    cells.set(z * SIZE + x, true);
-    while (x !== to.x || z !== to.z) {
-      const dx = to.x - x, dz = to.z - z;
-      if (Math.abs(dx) > Math.abs(dz)) x += Math.sign(dx); else z += Math.sign(dz);
-      cells.set(z * SIZE + x, true);
-    }
+// Walk each route tile by tile: one list of [x, z] tiles per route.
+const routeSteps = () => ROUTES.map(([a, b]) => {
+  let { x, z } = ANCHORS[a];
+  const to = ANCHORS[b], steps = [[x, z]];
+  while (x !== to.x || z !== to.z) {
+    const dx = to.x - x, dz = to.z - z;
+    if (Math.abs(dx) > Math.abs(dz)) x += Math.sign(dx); else z += Math.sign(dz);
+    steps.push([x, z]);
   }
-  return cells;
-}
+  return steps;
+});
+
+// Which cells are path.
+const routeCells = () => new Map(routeSteps().flat().map(([x, z]) => [z * SIZE + x, true]));
 
 function collapseWorld(rand, noise, routes) {
   const pathTile = TILES.findIndex(t => t.name === 'path');

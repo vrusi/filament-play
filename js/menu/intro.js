@@ -30,7 +30,7 @@ function createIntro(renderer) {
   };
 
   function remake() {
-    if (figure) { stage.remove(figure); disposePerson(figure); }
+    if (figure) { stage.remove(figure); disposeTree(figure); }
     figure = makeHero(choice);
     stage.add(figure);
   }
@@ -65,7 +65,7 @@ function createIntro(renderer) {
       row('Hair', 'hair', colors.hairs, swatches),
       row('Face', 'face', FACES, names),
       row('Light lines', 'light', LIGHT_COLORS, swatches),
-      ...(echoed ? [] : [row('Work clothes', 'clothes', CLOTHES, swatches)]),
+      ...(echoed ? [] : [row('Clothes', 'clothes', CLOTHES, swatches)]),
       button('This is me', showName),
     );
     el.replaceChildren(panel);
@@ -111,7 +111,7 @@ function createIntro(renderer) {
     el.replaceChildren();
     el.style.display = 'none';
     stage.remove(figure);
-    disposePerson(figure);
+    disposeTree(figure);
     figure = null;
   }
 

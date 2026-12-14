@@ -55,8 +55,8 @@ function colonize(rand, start, points) {
   return nodes;
 }
 
-const SEGMENT = new THREE.CylinderGeometry(1, 1, 1, 5);
-const THREAD = new THREE.MeshBasicMaterial({ color: 0xffe9b0, fog: false });
+const SEGMENT = new THREE.CylinderGeometry(1, 1, 1, 4);
+const THREAD = new THREE.MeshBasicMaterial({ color: 0xe6c67e, fog: false });
 
 // A whole network growing out of a beacon, towards light and life.
 function growFromBeacon(world, rand, beacon) {
@@ -99,7 +99,7 @@ function createThreads(world, nodes, seconds, onNode) {
       const n = nodes[shown];
       a.set(n.parent.x, lift(n.parent), n.parent.z);
       b.set(n.x, lift(n), n.z);
-      placeSegment(mesh, shown - 1, a, b, Math.min(0.16, 0.025 + Math.sqrt(n.weight) * 0.011));
+      placeSegment(mesh, shown - 1, a, b, Math.min(0.085, 0.016 + Math.sqrt(n.weight) * 0.006));
       revealCircle(n.x, n.z, 7);
       onNode(n);
     }

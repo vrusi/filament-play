@@ -7,7 +7,7 @@ const WATER_Y = -0.45;
 
 const COLORS = {
   skyTop: 0x141a33, skyLow: 0x2a3566, ground: 0x2b2946, groundLight: 0x454070,
-  path: 0x8d7a66, pearl: 0xece6f2, lilac: 0xb8a6d9, gold: 0xe8c46a,
+  pearl: 0xece6f2, lilac: 0xb8a6d9, gold: 0xe8c46a,
   filament: 0xfff1c9, water: 0x3d5c9e,
 };
 
