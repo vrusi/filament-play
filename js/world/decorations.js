@@ -4,10 +4,11 @@ function createDecorations(group, rand, heightAt, life, colliders, shapes, looks
   // Each kind is one "instanced mesh": one shape drawn many times.
   const batches = new Map(); // "shape:look" -> items
   let whole = null;
-  const put = (shape, look, matrix) => {
+  // `part` is the spot whose appearing this belongs to, if not its own.
+  const put = (shape, look, matrix, part = null) => {
     const key = shape + ':' + look;
     if (!batches.has(key)) batches.set(key, []);
-    const at = whole || { x: matrix.elements[12], z: matrix.elements[14] }; // parts of one plant appear together
+    const at = part || whole || { x: matrix.elements[12], z: matrix.elements[14] }; // parts of one plant appear together
     batches.get(key).push({ x: at.x, z: at.z, matrix, grown: 0 });
   };
   const glows = [];
@@ -73,9 +74,9 @@ function createDecorations(group, rand, heightAt, life, colliders, shapes, looks
       const jx = mid.x + (rand() - 0.5) * 1.5, jz = mid.z + (rand() - 0.5) * 1.5;
       const atAnchor = Object.values(ANCHORS).some(a => Math.hypot(x - a.x, z - a.z) < 1.8);
       if (atAnchor) continue; // keep anchor spots clear for landmarks
-      // Undergold has its own buildings and blooms: only the grass is shared.
+      // Settlements have their own buildings: only the grass is shared.
       // The same goes for the spot where the grandmother sits.
-      const ownPlace = Math.hypot(x - ANCHORS.undergold.x, z - ANCHORS.undergold.z) < 5 ||
+      const ownPlace = SETTLEMENTS.some(k => Math.hypot(x - ANCHORS[k].x, z - ANCHORS[k].z) < 5) ||
                        Math.hypot(mid.x - GRANDMOTHER.x, mid.z - GRANDMOTHER.z) < 7;
       if (ownPlace && (name === 'stem' || name === 'pod' || name === 'cluster')) continue;
       if (name === 'bloom') tuft(jx, jz, 0.8 + rand() * 0.4, 3 + Math.floor(rand() * 3));
@@ -126,5 +127,5 @@ function createDecorations(group, rand, heightAt, life, colliders, shapes, looks
     return update;
   }
 
-  return { flower, pod, plant, finish };
+  return { put, flower, pod, plant, finish };
 }

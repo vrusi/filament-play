@@ -32,9 +32,10 @@ const GRANDMOTHER = { x: -39, z: 43 };
 
 // The Hush storm on the ridge path, and what you can find around it.
 const STORM = {
-  seconds: 75,      // how long it lasts
-  outside: 6,       // seconds you can stand outside the light
-  beacon: 9,        // metres of shelter around a lit beacon
+  seconds: 45,      // how long it lasts
+  outside: 12,      // seconds you can stand outside the light
+  beacon: 12,       // metres of shelter around a lit beacon
+  lantern: 7,       // and around a lit pod by the road
   parting: 10,      // how long, and how wide, the fog stands back from you halfway
   trigger: 14,      // how close to the ridge sets it off
 };

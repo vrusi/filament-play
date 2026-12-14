@@ -15,10 +15,17 @@ function buildWorld(seed) {
   const decor = createDecorations(group, rand, heightAt, life, colliders, shapes, looks);
   decor.plant(cells);
   const { beacons, marks, start, skiff } = buildLandmarks(group, heightAt, life, colliders, decor);
+  const village = { heightAt, life, colliders, decor, looks, routes };
+  const windows = VILLAGES.map(key => createVillage(key, rand, village));
+  const lanterns = createLanterns(group, heightAt, colliders, shapes, looks);
   const grow = decor.finish();
   const drift = createUndergold(group, rand, heightAt, life, colliders, shapes, looks);
-  const update = dt => { grow(dt); drift(dt); };
+  const update = dt => {
+    grow(dt);
+    drift(dt);
+    for (const wake of windows) wake(beacons);
+  };
   group.add(createHushBanks(rand, heightAt));
 
-  return { group, colliders, heightAt, map: drawTileMap(cells), update, life, beacons, marks, start, skiff };
+  return { group, colliders, heightAt, map: drawTileMap(cells), update, life, beacons, lanterns, marks, start, skiff };
 }

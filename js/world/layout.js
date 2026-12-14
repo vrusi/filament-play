@@ -15,25 +15,32 @@ const routeSteps = () => ROUTES.map(([a, b]) => {
 // Which cells are path.
 const routeCells = () => new Map(routeSteps().flat().map(([x, z]) => [z * SIZE + x, true]));
 
+const GROUND = compatible(TILES, groundFits);
+
 function collapseWorld(rand, noise, routes) {
   const pathTile = TILES.findIndex(t => t.name === 'path');
-  const fixed = new Map([...routes.keys()].map(i => [i, pathTile]));
+  const start = new Array(SIZE * SIZE).fill(((1 << TILES.length) - 1) & ~(1 << pathTile));
+  for (const i of routes.keys()) start[i] = 1 << pathTile;
   // Dry ground under the old beacons, so none stands in a pond.
   const meadow = TILES.findIndex(t => t.name === 'meadow');
   for (const f of FORGOTTEN) {
     const i = Math.floor((f.z + HALF) / TILE) * SIZE + Math.floor((f.x + HALF) / TILE);
-    if (!fixed.has(i)) fixed.set(i, meadow);
+    if (!routes.has(i)) start[i] = 1 << meadow;
   }
   const nearSettlement = (x, z) => Math.min(...SETTLEMENTS
     .map(k => Math.hypot(x - ANCHORS[k].x, z - ANCHORS[k].z)));
-  return solveWFC(rand, fixed, (x, z, tile) => {
+  const byRoad = (x, z) => [-1, 0, 1].some(dz => [-1, 0, 1].some(dx => routes.has((z + dz) * SIZE + x + dx)));
+  return solveWFC(rand, { size: SIZE, compat: GROUND, start, weightAt: (x, z, t) => {
+    const tile = TILES[t];
     let w = tile.weight;
     const near = nearSettlement(x, z) < 4.5;
-    if (tile.name === 'pod') w *= near ? 40 : 1;
-    if (tile.name === 'cluster') w *= near ? 120 : 1;
+    // Homes gather along the roads; giant stems keep back from them.
+    if (tile.name === 'pod') w *= (near ? 40 : 1) * (byRoad(x, z) ? 6 : 0.1);
+    if (tile.name === 'cluster') w *= (near ? 120 : 1) * (byRoad(x, z) ? 6 : 0.05);
+    if (tile.name === 'stem' && byRoad(x, z)) w *= 0.2;
     if (tile.water) w *= near ? 0.02 : noise(x / 6 + 20, z / 6) > 0.6 ? 14 : 0.3; // ponds in hollows
     return w;
-  });
+  } });
 }
 
 let mapCount = 0;

@@ -43,6 +43,9 @@ function worldShapes() {
       ...petals(8, () => petalShape(0.62, 0.45, -0.28), 0x8a6ab8, 0xe9dcf6, (i, a) => placed(0, 0, 0, 1.12, a, 0, 1)),
       ...petals(6, () => petalShape(0.5, 0.5, 0.18), 0x6a4ea6, 0xd6c2f2, (i, a) => placed(0, 0.02, 0, 0.55, a + 0.4, 0, 0.66)),
     ]),
+    // A living stem one unit long towards +z: thick at each end, sagging and winding between.
+    beam: tinted(sweep([[0, 0, 0], [0.11, -0.2, 0.25], [0, -0.34, 0.5], [-0.11, -0.2, 0.75], [0, 0, 1]],
+      [0.14, 0.085, 0.06, 0.085, 0.14], 5), 0x2a5a66, 0x6aa79c),
     // One unit tall, leaning out and back.
     stem: tinted(sweep([[0, 0, 0], [0.09, 0.3, 0.02], [0.11, 0.65, 0.01], [0, 1, 0]], [0.042, 0.03, 0.023, 0.018], 6), 0x2e3766, 0x55699a),
     leaf: tinted(petalShape(0.5, 0.45, -0.42), 0x1f3d55, 0x5fb0a2),

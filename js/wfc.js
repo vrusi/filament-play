@@ -1,7 +1,7 @@
-// Wave function collapse for the Vell moon.
-// Every cell starts able to be any tile. We repeatedly pick the cell with the
-// fewest options, choose one tile for it, and remove options from neighbours
-// whose edges no longer match.
+// Wave function collapse. Every cell starts able to be any of its tiles. We
+// repeatedly pick the cell with the fewest options, choose one tile for it, and
+// remove options from neighbours that may no longer sit beside it. The ground of
+// the moon and the Vell villages are both built this way, with their own tiles.
 
 // Which corners of a tile are water: NW=1, NE=2, SE=4, SW=8.
 const TILES = [];
@@ -11,44 +11,47 @@ for (let m = 0; m < 16; m++) {
   TILES.push({ name: m === 0 ? 'meadow' : 'water', water: m, weight });
 }
 TILES.push({ name: 'bloom', water: 0, weight: 9 });
-TILES.push({ name: 'stem', water: 0, weight: 3 });
+// `apart` lists what may never be next door: giant stems stand alone.
+TILES.push({ name: 'stem', water: 0, weight: 3, apart: ['stem', 'pod', 'cluster'] });
 TILES.push({ name: 'pod', water: 0, weight: 0.15 });
-TILES.push({ name: 'cluster', water: 0, weight: 0.02 });
+TILES.push({ name: 'cluster', water: 0, weight: 0.02, apart: ['cluster'] });
 TILES.push({ name: 'stones', water: 15, weight: 0.7 });
 TILES.push({ name: 'path', water: 0, weight: 0 }); // only placed by routes
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W
 
-// Two tiles may touch only if the corners they share agree.
-function fits(a, b, dir) {
+// The ground: two tiles may touch only if the corners they share agree and
+// neither wants to be apart from the other.
+function groundFits(a, b, dir) {
+  if (a.apart?.includes(b.name) || b.apart?.includes(a.name)) return false;
   const bit = (t, c) => (t.water >> c) & 1; // 0 NW, 1 NE, 2 SE, 3 SW
   const pairs = [[[0, 3], [1, 2]], [[1, 0], [2, 3]], [[3, 0], [2, 1]], [[0, 1], [3, 2]]][dir];
   return pairs.every(([ca, cb]) => bit(a, ca) === bit(b, cb));
 }
 
-const COMPAT = DIRS.map((_, d) =>
-  TILES.map(a => TILES.reduce((mask, b, j) => (fits(a, b, d) ? mask | (1 << j) : mask), 0)));
+// For each direction and tile, which tiles may be its neighbour there, as bits.
+const compatible = (tiles, fits) => DIRS.map((_, d) =>
+  tiles.map(a => tiles.reduce((mask, b, j) => (fits(a, b, d) ? mask | (1 << j) : mask), 0)));
 
-// fixed: Map of cell index to tile index. weightAt: (x, z, tile) => number.
-function solveWFC(rand, fixed, weightAt) {
-  const all = (1 << TILES.length) - 1;
-  const path = TILES.findIndex(t => t.name === 'path');
-
+// `start` gives each cell of a `size` by `size` grid its possible tiles, as bits.
+// `weightAt(x, z, tile)` says how likely a tile is there. Returns a tile per cell.
+function solveWFC(rand, { size, compat, start, weightAt }) {
+  const count = compat[0].length;
   for (let attempt = 0; attempt < 20; attempt++) {
-    const cells = new Array(SIZE * SIZE).fill(all & ~(1 << path));
+    const cells = [...start];
     let failed = false;
 
-    const propagate = start => {
-      const stack = [start];
+    const propagate = from => {
+      const stack = [from];
       while (stack.length && !failed) {
         const i = stack.pop();
-        const x = i % SIZE, z = (i / SIZE) | 0;
+        const x = i % size, z = (i / size) | 0;
         DIRS.forEach(([dx, dz], d) => {
           const nx = x + dx, nz = z + dz;
-          if (nx < 0 || nz < 0 || nx >= SIZE || nz >= SIZE) return;
+          if (nx < 0 || nz < 0 || nx >= size || nz >= size) return;
           let allowed = 0;
-          for (let t = 0; t < TILES.length; t++) if (cells[i] & (1 << t)) allowed |= COMPAT[d][t];
-          const n = nz * SIZE + nx;
+          for (let t = 0; t < count; t++) if (cells[i] & (1 << t)) allowed |= compat[d][t];
+          const n = nz * size + nx;
           const next = cells[n] & allowed;
           if (next === cells[n]) return;
           cells[n] = next;
@@ -58,8 +61,9 @@ function solveWFC(rand, fixed, weightAt) {
       }
     };
 
-    for (const [i, t] of fixed) { cells[i] = 1 << t; }
-    for (const [i] of fixed) propagate(i);
+    // Cells already narrowed down make their neighbours narrow too.
+    const all = count === 32 ? -1 : (1 << count) - 1;
+    cells.forEach((v, i) => { if (v !== all) propagate(i); });
 
     while (!failed) {
       let best = -1, bestScore = Infinity;
@@ -68,14 +72,14 @@ function solveWFC(rand, fixed, weightAt) {
         for (let v = cells[i]; v; v &= v - 1) n++;
         if (n > 1 && n + rand() * 0.5 < bestScore) { best = i; bestScore = n + rand() * 0.5; }
       }
-      if (best < 0) return cells.map(v => Math.log2(v)); // every cell decided
+      if (best < 0) return cells.map(v => Math.log2(v >>> 0)); // every cell decided
 
-      const x = best % SIZE, z = (best / SIZE) | 0;
+      const x = best % size, z = (best / size) | 0;
       const options = [];
       let total = 0;
-      for (let t = 0; t < TILES.length; t++) {
+      for (let t = 0; t < count; t++) {
         if (!(cells[best] & (1 << t))) continue;
-        const w = weightAt(x, z, TILES[t]);
+        const w = weightAt(x, z, t);
         options.push([t, w]);
         total += w;
       }

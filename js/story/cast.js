@@ -33,7 +33,7 @@ function createCast(scene, storm, crossing) {
     const centre = { x: at.x, z: at.z }, f = ahead();
     watchers.forEach((w, i) => {
       const a = Math.atan2(f.x, f.z) + (i - 2) * 0.55;
-      const spot = ground(centre.x + Math.sin(a) * 7.5, centre.z + Math.cos(a) * 7.5);
+      const spot = ground(centre.x + Math.sin(a) * 6.4, centre.z + Math.cos(a) * 6.4);
       flights.arrive(w, () => spot, f, centre, 0.3 + i * 0.4);
     });
   }

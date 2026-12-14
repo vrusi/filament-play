@@ -36,6 +36,7 @@ function createStorm(scene, sky) {
       return inside;
     };
     for (const b of world.beacons) if (b.lit && add(b.x, b.z, STORM.beacon)) shelter = b;
+    for (const pod of world.lanterns) if (add(pod.x, pod.z, STORM.lantern)) shelter = pod;
     if (parted > 0) add(player.x, player.z, STORM.parting);
     while (used < circles.length) circles[used++].z = 0;
     return safe;

@@ -17,7 +17,7 @@ const hushUniforms = {
   uHero: { value: new THREE.Vector2() },
   uStorm: { value: 0 },
   // Safe circles during a storm: x, z and radius (0 means unused).
-  uShelters: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) },
+  uShelters: { value: Array.from({ length: 24 }, () => new THREE.Vector3()) },
 };
 
 function resetReveal() {
@@ -86,13 +86,13 @@ function hushed(material) {
        #endif
        vGround = (modelMatrix * ground).xz;`);
     shader.fragmentShader = `uniform sampler2D uReveal; uniform vec2 uHero; varying vec2 vGround;
-      uniform float uStorm; uniform vec3 uShelters[8];\n` +
+      uniform float uStorm; uniform vec3 uShelters[24];\n` +
       shader.fragmentShader.replace('#include <fog_fragment>',
         `float seen = texture2D(uReveal, vGround / ${REVEAL_SIZE}.0 + 0.5).r;
          seen = max(seen, 0.65 * (1.0 - smoothstep(3.0, 9.0, distance(vGround, uHero))));
          if (uStorm > 0.0) {
            float shelter = 0.0;
-           for (int i = 0; i < 8; i++) {
+           for (int i = 0; i < 24; i++) {
              vec3 s = uShelters[i];
              if (s.z > 0.0) shelter = max(shelter, 1.0 - smoothstep(s.z * 0.7, s.z, distance(vGround, s.xy)));
            }
