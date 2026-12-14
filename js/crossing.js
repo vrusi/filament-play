@@ -5,8 +5,8 @@
 const arriveEl = document.getElementById('arrive');
 const DAY = { top: new THREE.Color(0x4f62a8), low: new THREE.Color(0xb4abd0) };
 
-function createCrossing(scene, sky) {
-  const gate = makeGate(), terrace = makeTerrace(), surface = makeSurface();
+function createCrossing(scene, sky, renderer) {
+  const gate = makeGate(pictureOfOtherSide(renderer, DAY.low)), terrace = makeTerrace(), surface = makeSurface();
   const twin = terrace.userData.twin;
   scene.add(gate, terrace, surface);
   const { planet, moon } = sky.userData, dome = sky.children[0].material.uniforms;

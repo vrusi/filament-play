@@ -26,6 +26,13 @@ const solid = (color, extra = {}) =>
   hushed(new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, ...extra }));
 const bright = color => hushed(new THREE.MeshBasicMaterial({ color }));
 
+// The sky light and low sun that everything solid is lit by.
+function addDaylight(scene) {
+  const sun = new THREE.DirectionalLight(0xffe9c8, 0.55);
+  sun.position.set(-40, 60, -20);
+  scene.add(new THREE.HemisphereLight(0x9fb0ff, 0x35264a, 0.85), sun);
+}
+
 // Soft banks of fog that mark the Hush patches.
 function createHushBanks(rand, heightAt) {
   const banks = new THREE.Group();

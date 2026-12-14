@@ -8,16 +8,13 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(COLORS.skyLow, 25, 115);
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
 
-scene.add(new THREE.HemisphereLight(0x9fb0ff, 0x35264a, 0.85));
-const sun = new THREE.DirectionalLight(0xffe9c8, 0.55);
-sun.position.set(-40, 60, -20);
-scene.add(sun);
+addDaylight(scene);
 
 const sky = createSky();
 scene.add(sky);
 let hero;
 const storm = createStorm(scene, sky);
-const crossing = createCrossing(scene, sky);
+const crossing = createCrossing(scene, sky, renderer);
 const cast = createCast(scene, storm, crossing);
 
 const FIRST_SEED = Number(location.hash.slice(1)) || 12; // the world a new game starts in

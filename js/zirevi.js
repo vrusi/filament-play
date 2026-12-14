@@ -17,13 +17,13 @@ const ZIREVI = {
 };
 
 // A gate: a ring of grown crystal standing on its edge, and the light that fills it.
-// Its doorway faces +z.
-function makeGate() {
+// Its doorway faces +z. With a `view`, the doorway shows that picture instead of plain light.
+function makeGate(view = null) {
   const gate = new THREE.Group();
   const ring = new THREE.Mesh(ZIREVI.ring, ZIREVI.cold);
   ring.position.y = GATE.radius + 0.1;
   const door = new THREE.Mesh(ZIREVI.door, new THREE.MeshBasicMaterial({
-    color: 0xfdf6e6, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
+    color: view ? 0xffffff : 0xfdf6e6, map: view, fog: !view, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
   }));
   door.position.y = ring.position.y;
   const shine = glow(0xffe9b8, GATE.radius * 5, 0);
@@ -32,8 +32,8 @@ function makeGate() {
   // How awake it is, from 0 (cold) to 1 (open).
   gate.userData.setLight = amount => {
     ring.material = amount > 0 ? ZIREVI.awake : ZIREVI.cold;
-    door.material.opacity = amount * 0.85;
-    shine.material.opacity = amount * 0.7;
+    door.material.opacity = amount * (view ? 0.97 : 0.85);
+    shine.material.opacity = amount * (view ? 0.2 : 0.7); // a glow would wash the picture out
   };
   return gate;
 }
@@ -74,6 +74,26 @@ function makeSurface() {
     surface.add(spire);
   }
   return surface;
+}
+
+// The other side as seen through the Cold Ring: the terrace in daylight, drawn once into a picture.
+function pictureOfOtherSide(renderer, air) {
+  const stage = new THREE.Scene();
+  stage.background = air;
+  stage.fog = new THREE.Fog(air, 25, 400);
+  addDaylight(stage);
+  const terrace = makeTerrace(), surface = makeSurface();
+  terrace.userData.twin.visible = false; // you are looking out of it
+  surface.position.y = -1.6;
+  stage.add(terrace, surface);
+  const eye = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  eye.position.set(0, 2.6, -7);
+  eye.lookAt(0, 1.8, 4);
+  const picture = new THREE.WebGLRenderTarget(512, 512);
+  renderer.setRenderTarget(picture);
+  renderer.render(stage, eye);
+  renderer.setRenderTarget(null);
+  return picture.texture;
 }
 
 // A tall figure in long clothing. Stands on its own feet, unlike the Vell.
