@@ -1,6 +1,6 @@
 // Vell villages, grown as one plant: homes joined by living stems overhead.
-// Each cell has a stem leaving it, or not, on each of its four sides, and wave
-// function collapse makes sure that every stem meets another.
+// Each cell has a stem leaving it, or not, on each of its four sides. The pieces
+// were laid by wave function collapse (tools/bake/villages.js) so that every stem meets another.
 
 // Grid across, metres per cell, height of the stems (above the camera) and size of a home.
 const VILLAGE = { cells: 7, cell: 4, height: 5.8, home: 1.4 };
@@ -8,66 +8,20 @@ const VILLAGES = ['paleward', 'brightfall', 'lowhum']; // Undergold is composed 
 
 // A piece is four bits: a stem to the north, east, south and west.
 const arms = mask => [0, 1, 2, 3].filter(d => mask & (1 << d));
-const PIECES = compatible(Array.from({ length: 16 }, (_, m) => m),
-  (a, b, d) => ((a >> d) & 1) === ((b >> ((d + 2) % 4)) & 1));
-// How often each shape is chosen: nothing, a home at the end of a stem, a run or
-// a bend, a fork, a crossing.
-const pieceWeight = mask => [4, 3.5, mask === 5 || mask === 10 ? 2 : 1.4, 0.8, 0.2][arms(mask).length];
 
-// Cells joined to each other by stems, as lists.
-function joined(cells, size) {
-  const seen = new Set();
-  return cells.flatMap((mask, i) => {
-    if (!mask || seen.has(i)) return [];
-    const group = [i];
-    seen.add(i);
-    for (const at of group) {
-      for (const d of arms(cells[at])) {
-        const next = at + DIRS[d][0] + DIRS[d][1] * size;
-        if (!seen.has(next)) { seen.add(next); group.push(next); }
-      }
-    }
-    return [group];
-  });
-}
-
-// `open(x, z)` says what may stand in a cell: 'nothing', 'stems' only, or 'any'.
-// Returns the pieces of the largest village found in a few tries.
-function planVillage(rand, open) {
-  const n = VILLAGE.cells;
-  const start = Array.from({ length: n * n }, (_, i) => {
-    const x = i % n, z = (i / n) | 0, use = open(x, z);
-    let bits = 0;
-    for (let mask = 0; mask < 16; mask++) {
-      const off = DIRS.some(([dx, dz], d) => mask & (1 << d) && (x + dx < 0 || z + dz < 0 || x + dx >= n || z + dz >= n));
-      const stands = use === 'any' || mask === 0 || (use === 'stems' && arms(mask).length === 2);
-      if (!off && stands) bits |= 1 << mask;
-    }
-    return bits;
-  });
-  let best = [], most = -1;
-  for (let attempt = 0; attempt < 16 && most < 7; attempt++) {
-    const cells = solveWFC(rand, { size: n, compat: PIECES, start, weightAt: (x, z, mask) => pieceWeight(mask) });
-    for (const group of joined(cells, n)) {
-      const homes = group.filter(i => arms(cells[i]).length === 1).length;
-      if (homes > most) { most = homes; best = cells.map((mask, i) => (group.includes(i) ? mask : 0)); }
-    }
-  }
-  return best;
-}
-
-// Grows one village round a settlement. Returns what wakes its windows.
-function createVillage(key, rand, { heightAt, life, colliders, decor, looks, routes }) {
+// Where the cells of a village stand: `at(i)` is the middle of cell i, `onRoad(i)` says whether a road runs through it.
+function villageGrid(key, routes) {
   const anchor = ANCHORS[key], centre = tileCenter(anchor.x, anchor.z), n = VILLAGE.cells, half = (n - 1) / 2;
-  const at = i => ({ x: centre.x + (i % n - half) * VILLAGE.cell, z: centre.z + (((i / n) | 0) - half) * VILLAGE.cell });
-  const onRoad = i => routes.has((anchor.z + ((i / n) | 0) - half) * SIZE + anchor.x + i % n - half);
-  const cells = planVillage(rand, (x, z) => {
-    const i = z * n + x, spot = at(i);
-    const taken = [GRANDMOTHER, OLD_POD].some(p => Math.hypot(spot.x - p.x, spot.z - p.z) < 5);
-    if (taken || Math.max(Math.abs(x - half), Math.abs(z - half)) <= 1) return 'nothing'; // the square by the beacon
-    return onRoad(i) || heightAt(spot.x, spot.z) < WATER_Y + 0.3 ? 'stems' : 'any';
-  });
+  return {
+    centre, half,
+    at: i => ({ x: centre.x + (i % n - half) * VILLAGE.cell, z: centre.z + (((i / n) | 0) - half) * VILLAGE.cell }),
+    onRoad: i => routes.has((anchor.z + ((i / n) | 0) - half) * SIZE + anchor.x + i % n - half),
+  };
+}
 
+// Grows one village round a settlement, from its baked `cells`. Returns what wakes its windows.
+function createVillage(key, rand, cells, { heightAt, life, colliders, decor, looks, routes }) {
+  const { centre, at, onRoad } = villageGrid(key, routes), n = VILLAGE.cells;
   const window = `window-${key}`;
   looks[window] = bright(0x2c2648);
   const top = i => {

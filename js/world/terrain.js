@@ -1,7 +1,7 @@
-// Ground heights, ground colours and water, shaped by the WFC result.
+// Ground heights, ground colours and water, shaped by the baked map.
 
-function buildTerrain(group, cells, noise) {
-  // 2. Heights. Land flattens out near water so ponds stay level.
+// How high the ground is at (wx, wz): hills, flattened near water, dipping into ponds.
+function heightField(cells, noise) {
   const waterAt = (wx, wz) => {
     const gx = clamp((wx + HALF) / TILE, 0, SIZE - 0.001);
     const gz = clamp((wz + HALF) / TILE, 0, SIZE - 0.001);
@@ -11,15 +11,17 @@ function buildTerrain(group, cells, noise) {
            (((m >> 3) & 1) * (1 - u) + ((m >> 2) & 1) * u) * v;
   };
   const ridge = tileCenter(ANCHORS.ridge.x, ANCHORS.ridge.z);
-  const heightAt = (wx, wz) => {
+  return (wx, wz) => {
     let around = 0;
     for (const dx of [-4, 0, 4]) for (const dz of [-4, 0, 4]) around += waterAt(wx + dx, wz + dz) / 9;
     const hills = noise(wx / 18 + 5, wz / 18 + 5) * 2.4 +
                   6 * Math.exp(-((wx - ridge.x) ** 2 + (wz - ridge.z) ** 2) / 500);
     return hills * (1 - smoothstep(0, 0.3, around)) - 1.1 * smoothstep(0.3, 0.75, waterAt(wx, wz));
   };
+}
 
-  // 3. Ground: flat facets in a few night blues, the grid nudged so it does not show.
+function buildTerrain(group, noise, heightAt) {
+  // Ground: flat facets in a few night blues, the grid nudged so it does not show.
   const cuts = SIZE * 3, spacing = SIZE * TILE / cuts;
   const grid = new THREE.PlaneGeometry(SIZE * TILE, SIZE * TILE, cuts, cuts);
   grid.rotateX(-Math.PI / 2);
@@ -54,8 +56,6 @@ function buildTerrain(group, cells, noise) {
   water.rotation.x = -Math.PI / 2;
   water.position.y = WATER_Y;
   group.add(water);
-
-  return heightAt;
 }
 
 // The roads: flat stones laid along each route, a little uneven.

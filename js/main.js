@@ -21,9 +21,8 @@ const crossing = createCrossing(scene, sky, renderer);
 const cast = createCast(scene, storm, crossing);
 const waking = createWaking();
 
-const FIRST_SEED = Number(location.hash.slice(1)) || 12; // the world a new game starts in
 const START_VIEW = { yaw: -0.75, pitch: 0.38, dist: 9 };
-let world, seed = FIRST_SEED;
+let world;
 const view = { ...START_VIEW };
 const player = { x: 0, z: 0, y: 0, vy: 0, grounded: true };
 
@@ -38,7 +37,7 @@ function buildHero() {
   scene.add(hero);
 }
 
-// Builds world number `seed`, with the given beacons already woken, in that order.
+// Builds the world, with the given beacons already woken, in that order.
 // Undergold is inhabited, so it is already lit when you arrive.
 function loadWorld(lit = ['undergold']) {
   if (world) {
@@ -48,9 +47,9 @@ function loadWorld(lit = ['undergold']) {
   network?.dispose();
   resetReveal();
   waking.stop();
-  world = buildWorld(seed);
+  world = buildWorld();
   scene.add(world.group);
-  network = createNetwork(scene, world, mulberry32(seed + 1));
+  network = createNetwork(scene, world, mulberry32(MAP.seed + 1));
   Object.assign(player, { x: world.start.x, z: world.start.z, y: world.heightAt(world.start.x, world.start.z), vy: 0 });
   Object.assign(view, START_VIEW);
   hero.rotation.y = view.yaw + Math.PI;
@@ -70,7 +69,6 @@ function loadWorld(lit = ['undergold']) {
 function newGame(chosen) {
   character = chosen;
   buildHero();
-  seed = FIRST_SEED;
   loadWorld();
   waking.begin(world, player, hero, () => network.lightBeacon(world.beacons.find(b => b.key === 'paleward')));
 }

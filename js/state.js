@@ -21,7 +21,7 @@ function placeName() {
 }
 
 const snapshot = () => ({
-  version: SAVE_VERSION, saved: Date.now(), place: placeName(), played, seed, character,
+  version: SAVE_VERSION, saved: Date.now(), place: placeName(), played, character,
   player: { x: player.x, y: player.y, z: player.z }, view: { ...view }, facing: hero.rotation.y,
   lit: network.order, marks: world.marks.shown, story: cast.story, log: talkLog.entries,
   storm: storm.happened, gate: crossing.phase, learned: [...learned],
@@ -30,7 +30,6 @@ const snapshot = () => ({
 function restore(data) {
   character = { ...DEFAULT_CHARACTER, ...data.character }; // older saves lack newer choices
   buildHero();
-  seed = data.seed;
   loadWorld(data.lit);
   played = data.played;
   Object.assign(player, data.player, { vy: 0, grounded: true });
